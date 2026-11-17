@@ -181,7 +181,9 @@
 
     if (art === "hausbesuch") {
       var begruendet = BEGRUENDUNGEN.indexOf(e.begruendung) >= 0;
-      if (e.tour && e.tour.frauen >= 2 && e.tour.km > 0) {
+      if (e.tour && !(e.tour.frauen >= 2)) {
+        r.hinweise.push("Für anteiliges Wegegeld mindestens 2 Frauen auf der Fahrt eintragen.");
+      } else if (e.tour && e.tour.km > 0) {
         var anteil = e.tour.km / e.tour.frauen;
         if (anteil > 2 * KM_MIT_BEGRUENDUNG) r.hinweise.push("Anteilige Strecke über 100 km – kein Wegegeld.");
         else if (anteil > 2 * KM_OHNE_BEGRUENDUNG && !begruendet) r.hinweise.push("Anteilige Strecke über 50 km – nur mit Begründung (Hausgeburt, Vertretung, keine andere Hebamme).");
@@ -190,7 +192,7 @@
           r.centWeg = Math.round(anteil * e.saetze.km);
           r.positionen.push({ nummer: "50200", einheiten: 0, cent: r.centWeg, km: anteil, frauen: e.tour.frauen });
         }
-      } else if (e.km > 0) {
+      } else if (!e.tour && e.km > 0) {
         if (e.km > KM_MIT_BEGRUENDUNG) r.hinweise.push("Einfache Strecke über 50 km – kein Wegegeld.");
         else if (e.km > KM_OHNE_BEGRUENDUNG && !begruendet) r.hinweise.push("Einfache Strecke über 25 km – nur mit Begründung (Hausgeburt, Vertretung, keine andere Hebamme).");
         else {
@@ -199,7 +201,8 @@
           r.positionen.push({ nummer: "50100", einheiten: 0, cent: r.centWeg, km: r.kmGesamt });
         }
       }
-      if (erster) {
+      // Materialpauschale beim ersten Hausbesuch in jeder Phase (Swift: materialpauschale), 120 Min. nur früh
+      if (e.erster) {
         r.material = lt <= 5 ? "61200" : "61300";
         var cm = r.material === "61200" ? 3517 : 2179;
         r.positionen.push({ nummer: r.material, einheiten: 0, cent: cm, material: true });
