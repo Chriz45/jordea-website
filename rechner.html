@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wochenbett-Rechner für Hebammen – Hebammenhilfevertrag | Jordea</title>
+<meta name="description" content="Kostenloser Rechner für Hebammen: Einheiten, Zuschläge, Gebührenpositionen, Wegegeld, Materialpauschale und Kontingent im Wochenbett nach dem Hebammenhilfevertrag (Stand 04/2026).">
+<meta name="theme-color" content="#fdf8f5">
+<meta property="og:title" content="Wochenbett-Rechner für Hebammen">
+<meta property="og:description" content="Einheiten, Zuschläge, Positionen, Wegegeld und Kontingent nach dem Hebammenhilfevertrag – kostenlos, ohne Anmeldung.">
+<meta property="og:image" content="https://jordea.de/icon.png">
+<meta property="og:url" content="https://jordea.de/rechner.html">
+<link rel="canonical" href="https://jordea.de/rechner.html">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .rechner-kopf { padding-block: 48px 8px; max-width: 760px; }
+  .rechner-kopf h1 { font: 700 clamp(34px, 6vw, 52px)/1.05 var(--sans); letter-spacing: -1.2px; margin: 0 0 14px; text-wrap: balance; }
+  .rechner-kopf p { font-size: 19px; color: var(--muted); margin: 0; max-width: 58ch; }
+  .rechner { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: start; padding-block: 28px 56px; }
+  .karte { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; }
+  .karte + .karte { margin-top: 16px; }
+  .karte h2 { font: 700 18px/1.3 var(--sans); margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+  .karte h2 .nr { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); font-size: 14px; }
+  .felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .feld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .feld.voll { grid-column: 1 / -1; }
+  .feld > span, .feld legend { font-size: 14px; font-weight: 600; color: var(--muted); padding: 0; }
+  input[type=date], input[type=time], input[type=number], select {
+    font: 17px/1.2 var(--text); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 12px; min-height: 46px; width: 100%; min-width: 0;
+  }
+  input:focus-visible, select:focus-visible, button:focus-visible, .seg label:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+  .seg label { position: relative; text-align: center; padding: 10px 4px; border-radius: 10px; cursor: pointer; font: 600 15px/1.2 var(--sans); color: var(--muted); }
+  .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .seg label:has(input:checked) { background: var(--panel); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .schnell { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .schnell button { font: 600 14px/1 var(--sans); border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+  .schnell button:hover { border-color: var(--teal); }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--rose); flex: none; }
+  .feld.check { flex-direction: row; }
+  .feld.check > span { font: 400 16px/1.4 var(--text); color: var(--fg); }
+  .check small { display: block; color: var(--muted); font-size: 14px; }
+  .hinweis-klein { font-size: 14px; color: var(--muted); margin: 0; }
+  [hidden] { display: none !important; }
+
+  .ergebnis { position: sticky; top: 16px; }
+  .ergebnis .phase { display: inline-flex; gap: 8px; align-items: center; font: 600 14px/1 var(--sans); padding: 8px 12px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); }
+  .ergebnis .phase.aus { background: var(--rose-soft); color: var(--rose); }
+  .summe { font: 700 clamp(40px, 6vw, 54px)/1 var(--sans); letter-spacing: -1px; margin: 16px 0 4px; font-variant-numeric: tabular-nums; }
+  .summe-text { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font: 600 13px/1.2 var(--sans); color: var(--muted); padding: 0 0 8px; }
+  td { padding: 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  td.zahl, th.zahl { text-align: right; white-space: nowrap; padding-left: 12px; }
+  td .unter { display: block; font-size: 13px; color: var(--muted); }
+  .pos { font: 700 16px/1.2 ui-monospace, "SF Mono", Menlo, monospace; }
+  .fakten { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 6px; font-size: 15px; }
+  .fakten li { display: flex; justify-content: space-between; gap: 12px; }
+  .fakten span:last-child { font-weight: 600; text-align: right; }
+  .balken { height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+  .balken i { display: block; height: 100%; background: var(--teal); border-radius: 999px; transition: width .25s; }
+  .kont { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .kont strong { font: 700 17px/1.3 var(--sans); }
+  .hinweise { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .hinweise li { background: var(--rose-soft); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+  .hinweise li.info { background: var(--teal-soft); }
+  .aktionen { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .knopf { font: 700 15px/1 var(--sans); border-radius: 12px; padding: 12px 16px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .knopf:hover { border-color: var(--teal); }
+  .werbung { margin-top: 16px; background: linear-gradient(135deg, var(--rose-soft), var(--teal-soft)); border-radius: 20px; padding: 20px 22px; }
+  .werbung h2 { font: 700 20px/1.25 var(--sans); margin: 0 0 8px; }
+  .werbung p { margin: 0 0 14px; font-size: 16px; }
+  .werbung ul { margin: 0 0 16px; padding-left: 20px; font-size: 15px; }
+  .werbung .btn { min-height: 44px; font-size: 16px; }
+  .rechtlich { font-size: 14px; color: var(--muted); max-width: 760px; padding-bottom: 56px; }
+  .rechtlich h2 { font: 700 20px/1.3 var(--sans); color: var(--fg); margin: 0 0 10px; }
+  .leiste { display: none; }
+  @media (max-width: 860px) {
+    .rechner { grid-template-columns: minmax(0, 1fr); }
+    .ergebnis { position: static; scroll-margin-top: 12px; }
+    .leiste { display: flex; position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5;
+      align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 16px;
+      background: var(--fg); color: var(--bg); text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.25); font: 600 15px/1.2 var(--sans); }
+    .leiste:hover { color: var(--bg); }
+    .leiste b { font-size: 20px; font-variant-numeric: tabular-nums; }
+    body { padding-bottom: 84px; }
+  }
+  @media (max-width: 520px) {
+    .felder { grid-template-columns: minmax(0, 1fr); }
+    .seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="icon.png" alt="" width="32" height="32">Jordea</a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="rechner.html" aria-current="page">Wochenbett-Rechner</a>
+      <a href="support.html">Support</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="rechner-kopf">
+    <p class="eyebrow">Kostenlos für Hebammen · Hebammenhilfevertrag, Stand 04/2026</p>
+    <h1>Was bringt dieser Wochenbett-Besuch?</h1>
+    <p>Geburtsdatum, Uhrzeit und Dauer eingeben – der Rechner zeigt dir sofort Einheiten, Zuschläge, Gebührenpositionen, Wegegeld und wie viel Kontingent noch übrig ist. Ohne Anmeldung, alles bleibt in deinem Browser.</p>
+  </section>
+
+  <div class="rechner">
+    <form id="form" autocomplete="off" onsubmit="return false">
+      <section class="karte">
+        <h2><span class="nr">1</span>Der Kontakt</h2>
+        <div class="felder">
+          <label class="feld"><span>Geburtsdatum des Kindes</span><input type="date" id="geburt" required></label>
+          <label class="feld"><span>Datum des Kontakts</span><input type="date" id="datum" required></label>
+          <label class="feld"><span>Beginn</span><input type="time" id="zeit" value="10:00" required></label>
+          <div class="feld">
+            <label class="feld"><span>Dauer in Minuten</span><input type="number" id="dauer" min="1" max="600" step="1" value="45" inputmode="numeric"></label>
+            <div class="schnell" aria-label="Dauer schnell wählen">
+              <button type="button" data-min="10">10</button><button type="button" data-min="30">30</button>
+              <button type="button" data-min="45">45</button><button type="button" data-min="60">60</button><button type="button" data-min="90">90</button>
+            </div>
+          </div>
+          <fieldset class="feld voll">
+            <legend>Art des Kontakts</legend>
+            <div class="seg">
+              <label><input type="radio" name="art" value="hausbesuch" checked>Hausbesuch</label>
+              <label><input type="radio" name="art" value="praxis">Praxis</label>
+              <label><input type="radio" name="art" value="video">Video</label>
+              <label><input type="radio" name="art" value="kurzberatung">Telefon</label>
+            </div>
+          </fieldset>
+          <label class="check feld voll" id="ersterZeile"><input type="checkbox" id="erster"><span>Erster Hausbesuch bei dieser Frau<small>Bis 120 Min. statt 90 Min. und Materialpauschale</small></span></label>
+          <label class="feld"><span>Kinder</span>
+            <select id="kinder"><option value="1">1 Kind</option><option value="2">Zwillinge</option><option value="3">Drillinge</option></select></label>
+          <label class="feld"><span>Bundesland (für Feiertage)</span><select id="land"></select></label>
+        </div>
+      </section>
+
+      <section class="karte">
+        <h2><span class="nr">2</span>Kontingent</h2>
+        <div class="felder">
+          <label class="feld voll"><span id="genutztLabel">Schon genutzte Kontakte (vor diesem)</span><input type="number" id="genutzt" min="0" max="40" value="0" inputmode="numeric"></label>
+          <label class="feld"><span>Andere Kontakte heute bei ihr (ohne Telefonat)</span>
+            <select id="kontakteHeute"><option value="0">keiner</option><option value="1">1</option><option value="2">2</option></select></label>
+          <label class="feld" id="einheitenHeuteZeile" hidden><span>Davon schon abgerechnete Minuten</span><input type="number" id="minutenHeute" min="0" max="120" step="5" value="30" inputmode="numeric"></label>
+          <label class="check feld voll"><input type="checkbox" id="kurzHeute"><span>Heute gab es schon ein Telefonat (Kurzberatung)</span></label>
+          <label class="check feld voll"><input type="checkbox" id="anordnung"><span>Ärztliche Anordnung für weitere Kontakte liegt vor</span></label>
+        </div>
+      </section>
+
+      <section class="karte" id="wegKarte">
+        <h2><span class="nr">3</span>Wegegeld</h2>
+        <div class="felder">
+          <label class="check feld voll"><input type="checkbox" id="tourAn"><span>Mehrere Frauen auf einer Fahrt<small>Gesamtstrecke wird geteilt (50200)</small></span></label>
+          <label class="feld" id="kmZeile"><span>Einfache Strecke in km</span><input type="number" id="km" min="0" max="200" step="0.1" value="8" inputmode="decimal"></label>
+          <label class="feld" id="tourKmZeile" hidden><span>Gefahrene Gesamtstrecke in km</span><input type="number" id="tourKm" min="0" max="500" step="0.1" value="40" inputmode="decimal"></label>
+          <label class="feld" id="tourFrauenZeile" hidden><span>Frauen auf dieser Fahrt</span><input type="number" id="tourFrauen" min="2" max="12" value="3" inputmode="numeric"></label>
+          <label class="feld"><span>Begründung (nur über 25 km)</span>
+            <select id="begruendung"><option value="">keine</option><option>Hausgeburt</option><option>Vertretung</option><option>Keine andere Hebamme verfügbar</option></select></label>
+        </div>
+      </section>
+
+      <details class="karte" style="padding:4px 22px">
+        <summary>Sätze anpassen (Standard: Vergütungsverzeichnis ab 01.04.2026)</summary>
+        <div class="felder" style="padding-bottom:16px">
+          <label class="feld"><span>€ pro 5-Min.-Einheit</span><input type="number" id="sEinheit" step="0.01" min="0" value="6.19" inputmode="decimal"></label>
+          <label class="feld"><span>€ pro Einheit mit Zuschlag</span><input type="number" id="sZuschlag" step="0.01" min="0" value="7.24" inputmode="decimal"></label>
+          <label class="feld"><span>€ pro km</span><input type="number" id="sKm" step="0.01" min="0" value="0.97" inputmode="decimal"></label>
+        </div>
+      </details>
+    </form>
+
+    <aside class="ergebnis" id="ergebnis" aria-live="polite">
+      <section class="karte">
+        <span class="phase" id="phase">–</span>
+        <p class="summe" id="summe">0,00 €</p>
+        <p class="summe-text" id="summeText">Vergütung für diesen Kontakt</p>
+        <table id="tabelle"><thead><tr><th>Position</th><th class="zahl">Menge</th><th class="zahl">Betrag</th></tr></thead><tbody></tbody></table>
+        <ul class="fakten" id="fakten"></ul>
+        <div class="kont" id="kont" hidden>
+          <strong id="kontText"></strong>
+          <div class="balken"><i id="kontBalken"></i></div>
+          <p class="hinweis-klein" id="kontUnter"></p>
+        </div>
+        <ul class="hinweise" id="hinweise"></ul>
+        <div class="aktionen">
+          <button type="button" class="knopf" id="teilen">Rechner teilen</button>
+          <button type="button" class="knopf" id="kopieren">Positionen kopieren</button>
+        </div>
+      </section>
+      <section class="werbung">
+        <h2>Jordea rechnet das bei jedem Besuch automatisch.</h2>
+        <p>Die App für deine Wochenbett-Nachsorge auf iPhone und iPad:</p>
+        <ul>
+          <li>Besuch starten und beenden – Einheiten, Zuschläge und Positionen sind fertig</li>
+          <li>Kontingent jeder Frau immer im Blick, auch mit Telefonaten</li>
+          <li>Dokumentation per Diktat, Leistungsnachweis als PDF für deine Abrechnungsstelle</li>
+        </ul>
+        <a class="btn" href="index.html">Jordea ansehen</a>
+        <p class="hinweis-klein" style="margin:10px 0 0">Ab 7. Dezember 2026 im App Store. Für Mütter kostenlos.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="rechtlich">
+    <h2>So rechnet der Rechner</h2>
+    <p>Grundlage sind der Hebammenhilfevertrag (§ 134a SGB V) mit Vergütungsverzeichnis ab 01.04.2026 und die FAQ des GKV-Spitzenverbands. Abgerechnet werden volle 5-Minuten-Einheiten. Frühes Wochenbett (bis 10. Lebenstag): je Kontakt höchstens 90 Min., an Lebenstag 1–3 und beim ersten Hausbesuch 120 Min.; pro Tag 2 Kontakte + 1 Telefonat; 20 Kontakte, Telefonate zählen nicht mit. Spätes Wochenbett (bis Ende der 12. Lebenswoche): 60 Min. pro Tag, 1 Kontakt + 1 Telefonat, 16 Kontakttage – auch ein Tag nur mit Telefonat zählt, ein Tag mit Besuch und Telefonat nur einmal (Auskunft des Deutschen Hebammenverbands, 11/2026). Zuschlag je Einheit nach ihrem Beginn: werktags 21–6 Uhr, samstags ab 12 Uhr, Sonn- und Feiertage; 24.12. und 31.12. sind keine Feiertage. Wegegeld bis 25 km einfache Strecke, bis 50 km nur mit Begründung.</p>
+    <p>Alle Angaben ohne Gewähr. Maßgeblich sind der Vertrag und die Prüfung durch deine Abrechnungsstelle. Regionale Feiertage, die nur in Teilen eines Bundeslands gelten (z. B. Mariä Himmelfahrt in Bayern), sind nicht enthalten. Der Rechner speichert und sendet keine Daten – nur deine angepassten Sätze merkt sich dein Browser.</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© 2026 Chrizantus Nehring</span>
+    <nav aria-label="Rechtliches">
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+      <a href="support.html">Support</a>
+    </nav>
+  </div>
+</footer>
+
+<a class="leiste" href="#ergebnis" id="leiste"><span id="leisteText">Ergebnis ansehen</span><b id="leisteSumme">0,00 €</b></a>
+
+<script src="rechner.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+  var zahl1 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+  var NAMEN = { "30101": "Frühes WB, aufsuchend", "30111": "Frühes WB, aufsuchend, Zuschlag", "30102": "Frühes WB, Praxis",
+    "30112": "Frühes WB, Praxis, Zuschlag", "30103": "Frühes WB, Video", "30113": "Frühes WB, Video, Zuschlag", "30104": "Frühes WB, Telefon-Kurzberatung",
+    "30301": "Spätes WB, aufsuchend", "30311": "Spätes WB, aufsuchend, Zuschlag", "30302": "Spätes WB, Praxis", "30312": "Spätes WB, Praxis, Zuschlag",
+    "30303": "Spätes WB, Video", "30313": "Spätes WB, Video, Zuschlag", "30304": "Spätes WB, Telefon-Kurzberatung",
+    "50100": "Wegegeld", "50200": "Wegegeld anteilig", "61200": "Materialpauschale lang", "61300": "Materialpauschale kurz" };
+
+  // Bundesländer
+  Object.keys(HHV.BUNDESLAENDER).forEach(function (k) {
+    var o = document.createElement("option"); o.value = k; o.textContent = HHV.BUNDESLAENDER[k]; $("land").appendChild(o);
+  });
+  $("land").value = "BW";
+
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  var heute = new Date();
+  var vor5 = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() - 4);
+  $("datum").value = iso(heute);
+  $("geburt").value = iso(vor5);
+
+  // Gemerkte Einstellungen (nur in diesem Browser)
+  try {
+    var g = JSON.parse(localStorage.getItem("jordea-rechner") || "{}");
+    ["sEinheit", "sZuschlag", "sKm", "land"].forEach(function (k) { if (g[k]) $(k).value = g[k]; });
+  } catch (e) {}
+  function merken() {
+    try { localStorage.setItem("jordea-rechner", JSON.stringify({ sEinheit: $("sEinheit").value, sZuschlag: $("sZuschlag").value, sKm: $("sKm").value, land: $("land").value })); } catch (e) {}
+  }
+
+  function teile(s) { var p = (s || "").split("-").map(Number); return p.length === 3 && p[0] ? { j: p[0], m: p[1], t: p[2] } : null; }
+  function cent(id) { var v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) && v >= 0 ? Math.round(v * 100) : 0; }
+  function num(id) { var v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : 0; }
+  function art() { return document.querySelector("input[name=art]:checked").value; }
+
+  var letztes = null;
+  function rechne() {
+    var geb = teile($("geburt").value), dat = teile($("datum").value), z = ($("zeit").value || "10:00").split(":").map(Number);
+    var a = art();
+    $("ersterZeile").hidden = a !== "hausbesuch";
+    $("wegKarte").hidden = a !== "hausbesuch";
+    var tour = $("tourAn").checked;
+    $("kmZeile").hidden = tour; $("tourKmZeile").hidden = !tour; $("tourFrauenZeile").hidden = !tour;
+    $("einheitenHeuteZeile").hidden = $("kontakteHeute").value === "0" || a === "kurzberatung";
+    if (!geb || !dat) return;
+    var r = HHV.berechne({
+      geburt: geb, beginn: { j: dat.j, m: dat.m, t: dat.t, h: z[0] || 0, min: z[1] || 0 },
+      minuten: Math.round(num("dauer")), art: a, land: $("land").value, kinder: parseInt($("kinder").value, 10),
+      erster: $("erster").checked, kontakteHeute: parseInt($("kontakteHeute").value, 10),
+      einheitenHeute: $("kontakteHeute").value === "0" ? 0 : Math.floor(num("minutenHeute") / 5),
+      kurzHeute: $("kurzHeute").checked, genutzt: Math.max(0, Math.round(num("genutzt"))), anordnung: $("anordnung").checked,
+      km: num("km"), begruendung: $("begruendung").value,
+      tour: tour ? { km: num("tourKm"), frauen: Math.round(num("tourFrauen")) } : null,
+      saetze: { einheit: cent("sEinheit"), zuschlag: cent("sZuschlag"), km: cent("sKm") }
+    });
+    letztes = r;
+    zeige(r);
+  }
+
+  function zeige(r) {
+    var phaseText = { frueh: "Frühes Wochenbett", spaet: "Spätes Wochenbett", nachWochenbett: "Nach der 12. Lebenswoche", ohneGeburt: "Vor der Geburt" }[r.phase];
+    $("phase").textContent = (r.lebenstag >= 1 ? r.lebenstag + ". Lebenstag · " : "") + phaseText;
+    $("phase").className = "phase" + (r.phase === "frueh" || r.phase === "spaet" ? "" : " aus");
+    $("genutztLabel").textContent = r.phase === "spaet" ? "Schon genutzte Kontakttage im späten Wochenbett (vor diesem)" : "Schon genutzte Kontakte im frühen Wochenbett (vor diesem, ohne Telefonate)";
+    $("summe").textContent = euro.format(r.centGesamt / 100);
+    $("leisteSumme").textContent = euro.format(r.centGesamt / 100);
+    $("leisteText").textContent = (r.lebenstag >= 1 ? r.lebenstag + ". Lebenstag" : "Ergebnis") + " · ansehen ↓";
+
+    var tb = $("tabelle").querySelector("tbody"); tb.innerHTML = "";
+    r.positionen.forEach(function (p) {
+      var tr = document.createElement("tr");
+      var menge = p.material ? "1×" : p.einheiten > 0 ? p.einheiten + " × 5 Min." : zahl1.format(p.km) + " km";
+      var unter = NAMEN[p.nummer] || "";
+      if (p.frauen) unter += " (" + p.frauen + " Frauen)";
+      tr.innerHTML = '<td><span class="pos"></span><span class="unter"></span></td><td class="zahl"></td><td class="zahl"></td>';
+      tr.children[0].children[0].textContent = p.nummer;
+      tr.children[0].children[1].textContent = unter;
+      tr.children[1].textContent = menge;
+      tr.children[2].textContent = euro.format(p.cent / 100);
+      tb.appendChild(tr);
+    });
+    $("tabelle").hidden = r.positionen.length === 0;
+
+    var f = $("fakten"); f.innerHTML = "";
+    function fakt(a, b) { var li = document.createElement("li"); li.innerHTML = "<span></span><span></span>"; li.children[0].textContent = a; li.children[1].textContent = b; f.appendChild(li); }
+    if (r.einheiten > 0) {
+      fakt("Einheiten (volle 5 Min.)", r.einheiten + (r.abrechenbar < r.einheiten ? " · davon abrechenbar " + r.abrechenbar : ""));
+      if (r.grenzeMinuten != null) fakt("Höchstzeit für diesen Kontakt", r.grenzeMinuten + " Min.");
+      if (r.abrechenbar > 0) fakt("Einheiten mit Zuschlag", String(r.zuschlagEinheiten));
+    }
+    if (r.frist) fakt("Einreichen bis", "30.06." + r.frist.j);
+
+    var k = r.kontingent;
+    $("kont").hidden = !k;
+    if (k) {
+      var wort = k.phase === "spaet" ? "Kontakttagen" : "Kontakten";
+      $("kontText").textContent = "Danach: " + k.genutzt + " von " + k.max + " " + wort + " genutzt";
+      $("kontBalken").style.width = Math.min(100, k.genutzt / k.max * 100) + "%";
+      $("kontUnter").textContent = !k.zaehlt ? "Das Telefonat zählt im frühen Wochenbett nicht zu den 20 Kontakten."
+        : k.neu === false ? "Heute gab es schon einen Kontakt – der Tag zählt nur einmal."
+        : "Noch " + Math.max(0, k.max - k.genutzt) + " übrig.";
+    }
+
+    var h = $("hinweise"); h.innerHTML = "";
+    r.hinweise.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; h.appendChild(li); });
+    if (r.material) { var li = document.createElement("li"); li.className = "info"; li.textContent = "Materialpauschale " + r.material + " einmal je Frau – mit dem ersten Hausbesuch abrechnen."; h.appendChild(li); }
+  }
+
+  document.getElementById("form").addEventListener("input", function (e) { rechne(); if (["sEinheit", "sZuschlag", "sKm", "land"].indexOf(e.target.id) >= 0) merken(); });
+  document.getElementById("form").addEventListener("change", rechne);
+  document.querySelectorAll(".schnell button").forEach(function (b) {
+    b.addEventListener("click", function () { $("dauer").value = b.dataset.min; rechne(); });
+  });
+
+  function kurzMeldung(knopf, text) { var alt = knopf.textContent; knopf.textContent = text; setTimeout(function () { knopf.textContent = alt; }, 1800); }
+  $("teilen").addEventListener("click", function () {
+    var daten = { title: "Wochenbett-Rechner für Hebammen", text: "Einheiten, Zuschläge, Wegegeld und Kontingent nach dem Hebammenhilfevertrag – kostenlos:", url: "https://jordea.de/rechner.html" };
+    if (navigator.share) { navigator.share(daten).catch(function () {}); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(daten.url).then(function () { kurzMeldung($("teilen"), "Link kopiert ✓"); }); }
+  });
+  $("kopieren").addEventListener("click", function () {
+    if (!letztes || !navigator.clipboard) return;
+    var zeilen = letztes.positionen.map(function (p) {
+      return p.nummer + "\t" + (p.material ? "1" : p.einheiten > 0 ? p.einheiten : zahl1.format(p.km) + " km") + "\t" + euro.format(p.cent / 100);
+    });
+    zeilen.push("Summe\t\t" + euro.format(letztes.centGesamt / 100));
+    navigator.clipboard.writeText(zeilen.join("\n")).then(function () { kurzMeldung($("kopieren"), "Kopiert ✓"); });
+  });
+
+  rechne();
+})();
+</script>
+</body>
+</html>
