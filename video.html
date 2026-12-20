@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jordea erklärt – Video für Hebammen und Mütter</title>
+<title>So einfach geht Jordea – Videos für Hebammen und Mütter</title>
 <meta name="description" content="Das Erklärvideo zu Jordea: alle Funktionen für Hebammen und Mütter in kurzen Kapiteln – Anfragen, Hausbesuche, Diktat, Abrechnung, Tagebuch und mehr.">
 <meta name="theme-color" content="#fdf8f5">
 <meta property="og:title" content="Jordea erklärt – das Video">
@@ -19,6 +19,7 @@
   .spieler { position: relative; margin-top: 20px; border-radius: 20px; overflow: hidden; background: #0d1a1c; aspect-ratio: 16 / 9; }
   .spieler video { width: 100%; height: 100%; display: block; }
   .start-hinweis { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6,16,17,.55); border: 0; color: #fff; font: 600 18px/1.3 var(--sans); cursor: pointer; }
+  .start-hinweis[hidden] { display: none; }
   .start-hinweis span { background: #0f7a73; padding: 14px 22px; border-radius: 999px; }
   .kapitel-teile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-block: 28px 56px; }
   .kapitel-teile h2 { font: 700 20px/1.3 var(--sans); margin: 0 0 10px; }
@@ -29,6 +30,17 @@
   .kliste .t { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
   .handbuch-hinweis { background: var(--teal-soft); border-radius: 16px; padding: 16px 18px; margin-top: 18px; }
   @media (max-width: 760px) { .kapitel-teile { grid-template-columns: minmax(0, 1fr); } }
+  .sogehts { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 32px; align-items: start; padding-block: 8px 40px; }
+  .hoch { position: relative; border-radius: 28px; overflow: hidden; background: #f4f4f7; aspect-ratio: 9 / 16; box-shadow: 0 18px 40px rgba(20,20,40,.12); }
+  .hoch video { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .clips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .clips button { display: grid; gap: 8px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 16px/1.3 var(--sans); color: var(--fg); }
+  .clips img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 16px; border: 2px solid transparent; display: block; }
+  .clips button.aktiv img, .clips button:hover img { border-color: var(--teal); }
+  .clips small { display: block; color: var(--muted); font-weight: 500; font-size: 13px; }
+  .abschnitt-titel { font: 700 clamp(24px, 3.6vw, 32px)/1.15 var(--sans); letter-spacing: -.5px; margin: 0 0 6px; }
+  .abschnitt-text { color: var(--muted); margin: 0 0 18px; }
+  @media (max-width: 760px) { .sogehts { grid-template-columns: minmax(0, 1fr); } .hoch { max-width: 380px; margin-inline: auto; width: 100%; } }
 </style>
 </head>
 <body>
@@ -45,8 +57,25 @@
 </header>
 <main class="wrap">
   <section class="video-kopf">
-    <h1>Jordea erklärt</h1>
-    <p>Alle Funktionen für Hebammen und Mütter in kurzen Kapiteln. Unten springst du direkt zu jedem Thema.</p>
+    <h1>So einfach geht Jordea</h1>
+    <p>Die wichtigsten Dinge in je drei Schritten – für Mütter und Hebammen. Tippe auf ein Thema.</p>
+  </section>
+  <section class="sogehts" id="so-gehts">
+    <div class="hoch">
+      <video id="clip" controls playsinline preload="metadata" poster="video/sogehts/so-einfach-geht-jordea.jpg">
+        <source id="clip-quelle" src="video/sogehts/so-einfach-geht-jordea.mp4" type="video/mp4">
+      </video>
+      <button class="start-hinweis" id="clip-start" type="button" hidden><span id="clip-start-text">▶ Abspielen</span></button>
+    </div>
+    <div>
+      <h2 class="abschnitt-titel">Sechs Themen, je drei Schritte</h2>
+      <p class="abschnitt-text">Jedes Video dauert etwa 18 Sekunden. Oder schau alles am Stück (1:31).</p>
+      <div class="clips" id="clips"></div>
+    </div>
+  </section>
+  <section class="video-kopf">
+    <h2 class="abschnitt-titel">Alle Funktionen ausführlich</h2>
+    <p>Das lange Erklärvideo mit Kapiteln zum Springen.</p>
   </section>
   <div class="spieler">
     <video id="video" controls playsinline preload="metadata" poster="video/vorschau.jpg">
@@ -68,6 +97,44 @@
   </div>
 </footer>
 <script>
+(function () {
+  "use strict";
+  // Kurzvideos „So einfach geht Jordea“ – Sprung aus der App: video.html?clip=verbinden
+  const CLIPS = [
+    ["alle", "Alles am Stück", "1:31 · alle Themen", "so-einfach-geht-jordea"],
+    ["verbinden", "Verbinden", "Für Mütter", "jordea-1-verbinden"],
+    ["anfragen", "Anfragen", "Für Mütter", "jordea-2-anfragen"],
+    ["fahren", "Fahren", "Für Hebammen", "jordea-3-fahren"],
+    ["dokumentieren", "Dokumentieren", "Für Hebammen", "jordea-4-dokumentieren"],
+    ["tagebuch", "Tagebuch", "Für Mütter", "jordea-5-tagebuch"],
+    ["abrechnen", "Abrechnen", "Für Hebammen", "jordea-6-abrechnen"]
+  ];
+  const clip = document.getElementById("clip"), quelle = document.getElementById("clip-quelle"), liste = document.getElementById("clips");
+  const knoepfe = {};
+  function zeigen(id, abspielen) {
+    const c = CLIPS.find(x => x[0] === id) || CLIPS[0];
+    quelle.src = "video/sogehts/" + c[3] + ".mp4"; clip.poster = "video/sogehts/" + c[3] + ".jpg"; clip.load();
+    Object.entries(knoepfe).forEach(([k, b]) => b.classList.toggle("aktiv", k === c[0]));
+    if (abspielen) clip.play().catch(() => {});
+    return c;
+  }
+  for (const c of CLIPS) {
+    const b = document.createElement("button"); b.type = "button";
+    const img = document.createElement("img"); img.src = "video/sogehts/" + c[3] + ".jpg"; img.alt = ""; img.loading = "lazy";
+    const t = document.createElement("span"); t.textContent = c[1];
+    const k = document.createElement("small"); k.textContent = c[2]; t.appendChild(k);
+    b.append(img, t); liste.appendChild(b); knoepfe[c[0]] = b;
+    b.addEventListener("click", () => { document.getElementById("clip-start").hidden = true; zeigen(c[0], true); clip.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  }
+  const wunsch = new URLSearchParams(location.search).get("clip");
+  const gewaehlt = zeigen(wunsch || "alle", false);
+  if (wunsch) {
+    const st = document.getElementById("clip-start");
+    document.getElementById("clip-start-text").textContent = "▶ " + gewaehlt[1] + " abspielen";
+    st.hidden = false;
+    st.addEventListener("click", () => { st.hidden = true; clip.play().catch(() => {}); });
+  }
+})();
 (async function () {
   "use strict";
   const video = document.getElementById("video");
