@@ -154,6 +154,7 @@
           <label class="feld"><span>Andere Kontakte heute bei ihr (ohne Telefonat)</span>
             <select id="kontakteHeute"><option value="0">keiner</option><option value="1">1</option><option value="2">2</option></select></label>
           <label class="feld" id="einheitenHeuteZeile" hidden><span>Davon schon abgerechnete Minuten</span><input type="number" id="minutenHeute" min="0" max="120" step="5" value="30" inputmode="numeric"></label>
+          <label class="check feld voll" id="ersterHeuteZeile" hidden><input type="checkbox" id="ersterHeute"><span>Einer davon war der erste Hausbesuch bei ihr<small>Dann gilt für den ganzen Tag die Grenze von 120 Min. statt 90 Min.</small></span></label>
           <label class="check feld voll"><input type="checkbox" id="kurzHeute"><span>Heute gab es schon ein Telefonat (Kurzberatung)</span></label>
           <label class="check feld voll"><input type="checkbox" id="anordnung"><span>Ärztliche Anordnung für weitere Kontakte liegt vor</span></label>
         </div>
@@ -281,11 +282,17 @@
     var tour = $("tourAn").checked;
     $("kmZeile").hidden = tour; $("tourKmZeile").hidden = !tour; $("tourFrauenZeile").hidden = !tour;
     $("einheitenHeuteZeile").hidden = $("kontakteHeute").value === "0" || a === "kurzberatung";
+    // Erster Hausbesuch war ein früherer Kontakt am selben Tag: 120 Min. als Tagesgrenze (wie in der App)
+    var ersterHeuteSichtbar = !$("einheitenHeuteZeile").hidden;
+    $("ersterHeuteZeile").hidden = !ersterHeuteSichtbar;
+    if (!ersterHeuteSichtbar) $("ersterHeute").checked = false;
+    if ($("ersterHeute").checked) $("erster").checked = false;
+    $("erster").disabled = $("ersterHeute").checked;
     if (!geb || !dat) return;
     var r = HHV.berechne({
       geburt: geb, beginn: { j: dat.j, m: dat.m, t: dat.t, h: z[0] || 0, min: z[1] || 0 },
       minuten: Math.round(num("dauer")), art: a, land: $("land").value, kinder: parseInt($("kinder").value, 10),
-      erster: $("erster").checked, kontakteHeute: parseInt($("kontakteHeute").value, 10),
+      erster: $("erster").checked, ersterHeute: $("ersterHeute").checked, kontakteHeute: parseInt($("kontakteHeute").value, 10),
       einheitenHeute: $("kontakteHeute").value === "0" ? 0 : Math.floor(num("minutenHeute") / 5),
       kurzHeute: $("kurzHeute").checked, genutzt: Math.max(0, Math.round(num("genutzt"))), anordnung: $("anordnung").checked,
       km: num("km"), begruendung: $("begruendung").value,
