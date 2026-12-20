@@ -1,0 +1,177 @@
+{
+ "dauer": 629.14,
+ "teile": [
+  {
+   "titel": "Für Hebammen",
+   "start": 4.5,
+   "kapitel": [
+    {
+     "id": "k01",
+     "titel": "Willkommen",
+     "start": 8.0
+    },
+    {
+     "id": "k02",
+     "titel": "Unten die fünf Bereiche",
+     "start": 31.53
+    },
+    {
+     "id": "k03",
+     "titel": "Einrichten und Schutz",
+     "start": 54.53
+    },
+    {
+     "id": "k04",
+     "titel": "Mütter verbinden mit QR-Code",
+     "start": 75.85
+    },
+    {
+     "id": "k05",
+     "titel": "Anfragen annehmen",
+     "start": 98.85
+    },
+    {
+     "id": "k06",
+     "titel": "Kapazität pro Monat",
+     "start": 121.41
+    },
+    {
+     "id": "k07",
+     "titel": "Dein Tag: Heute",
+     "start": 141.08
+    },
+    {
+     "id": "k08",
+     "titel": "Kalender und Termine verschieben",
+     "start": 160.38
+    },
+    {
+     "id": "k09",
+     "titel": "Belegungsplan",
+     "start": 181.78
+    },
+    {
+     "id": "k10",
+     "titel": "Besuch beginnen und beenden",
+     "start": 200.61
+    },
+    {
+     "id": "k11",
+     "titel": "Dokumentieren",
+     "start": 218.82
+    },
+    {
+     "id": "k12",
+     "titel": "Diktieren statt tippen",
+     "start": 239.32
+    },
+    {
+     "id": "k13",
+     "titel": "Die Akte: Gewichtskurve",
+     "start": 266.25
+    },
+    {
+     "id": "k14",
+     "titel": "Das Tagebuch der Mutter",
+     "start": 287.82
+    },
+    {
+     "id": "k15",
+     "titel": "Nachrichten",
+     "start": 306.11
+    },
+    {
+     "id": "k16",
+     "titel": "Leistungen und Abrechnung",
+     "start": 326.01
+    },
+    {
+     "id": "k17",
+     "titel": "Feierabend",
+     "start": 348.11
+    },
+    {
+     "id": "k18",
+     "titel": "Kolleginnen und Vertretung",
+     "start": 366.15
+    },
+    {
+     "id": "k19",
+     "titel": "Backup",
+     "start": 387.0
+    },
+    {
+     "id": "k20",
+     "titel": "Frag Jordea",
+     "start": 404.44
+    },
+    {
+     "id": "k21",
+     "titel": "Was kostet Jordea?",
+     "start": 422.84
+    },
+    {
+     "id": "k22",
+     "titel": "Geschafft!",
+     "start": 439.28
+    }
+   ]
+  },
+  {
+   "titel": "Für Mütter",
+   "start": 460.72,
+   "kapitel": [
+    {
+     "id": "m01",
+     "titel": "Jordea für Mütter",
+     "start": 464.22
+    },
+    {
+     "id": "m02",
+     "titel": "Mit der Hebamme verbinden",
+     "start": 480.1
+    },
+    {
+     "id": "m03",
+     "titel": "Nachsorge anfragen",
+     "start": 495.51
+    },
+    {
+     "id": "m04",
+     "titel": "Deine Startseite",
+     "start": 516.91
+    },
+    {
+     "id": "m05",
+     "titel": "Mein Baby ist da",
+     "start": 531.95
+    },
+    {
+     "id": "m06",
+     "titel": "Termine und Nachrichten",
+     "start": 546.35
+    },
+    {
+     "id": "m07",
+     "titel": "Dein Tagebuch",
+     "start": 561.89
+    },
+    {
+     "id": "m08",
+     "titel": "Infos und Notfall",
+     "start": 579.33
+    },
+    {
+     "id": "m09",
+     "titel": "Deine Angaben und deine Rechte",
+     "start": 600.83
+    },
+    {
+     "id": "m10",
+     "titel": "Alles Gute!",
+     "start": 614.57
+    }
+   ]
+  }
+ ]
+}
